@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Вуаля — Генератор карточек</title>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--input:#334155;--text:#f8fafc;--muted:#94a3b8;--accent:#6366f1;--success:#10b981;--border:#475569}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;padding:0 0 90px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.4}
+header{background:linear-gradient(135deg,#4f46e5,#7c3aed);padding:16px 20px;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.3);position:sticky;top:0;z-index:50}
+header h1{margin:0;font-size:22px;font-weight:800}
+header p{margin:4px 0 0;font-size:12px;opacity:.9}
+.container{max-width:680px;margin:0 auto;padding:16px}
+.panel{background:var(--card);border-radius:16px;padding:16px;margin-bottom:16px;border:1px solid rgba(255,255,255,.08)}
+.panel-title{font-size:15px;font-weight:700;margin:0 0 12px;color:#e2e8f0}
+.upload-box{border:2px dashed var(--accent);border-radius:14px;padding:20px 12px;text-align:center;background:rgba(99,102,241,.08);position:relative}
+.upload-box input[type=file]{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+.upload-icon{font-size:32px;display:block;margin-bottom:6px}
+.upload-text{font-size:15px;font-weight:700;color:#fff}
+.upload-sub{font-size:12px;color:var(--muted);margin-top:4px}
+.preview-strip{display:none;align-items:center;gap:12px;margin-top:12px;background:var(--input);padding:8px 12px;border-radius:10px}
+.preview-strip img{width:48px;height:48px;object-fit:cover;border-radius:8px;background:#fff}
+.preview-strip span{font-size:13px;color:#a7f3d0;font-weight:600}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field{margin-bottom:12px}
+.field:last-child{margin-bottom:0}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px;font-weight:600}
+input[type=text],select{width:100%;background:var(--input);border:1px solid var(--border);color:var(--text);padding:11px 12px;border-radius:10px;font-size:14px;outline:none}
+.btn-main{width:100%;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;border:none;padding:16px;border-radius:14px;font-size:17px;font-weight:800;box-shadow:0 6px 20px rgba(99,102,241,.4);margin-top:4px}
+.results-header{margin:20px 0 12px}
+.results-header h2{margin:0;font-size:18px}
+.cards-grid{display:grid;grid-template-columns:1fr;gap:14px}
+.card-item{background:var(--card);border-radius:14px;overflow:hidden;border:2px solid transparent}
+.card-item.selected{border-color:var(--success)}
+.card-canvas-wrap{width:100%;aspect-ratio:3/4;background:#0b1120}
+.card-canvas-wrap canvas{width:100%;height:100%;display:block}
+.card-actions{padding:10px 12px;display:flex;align-items:center;justify-content:space-between;background:#162032}
+.check-label{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:#fff;margin:0}
+.check-label input[type=checkbox]{width:20px;height:20px;accent-color:var(--success)}
+.btn-mini{background:var(--input);color:#fff;border:1px solid var(--border);padding:8px 12px;border-radius:8px;font-size:13px;font-weight:600}
+.bottom-bar{position:fixed;bottom:0;left:0;right:0;background:rgba(15,23,42,.96);padding:12px 16px;border-top:1px solid rgba(255,255,255,.1);display:none;gap:10px;z-index:60}
+.bottom-bar.visible{display:flex}
+.btn-download{flex:1;background:var(--success);color:#064e3b;border:none;padding:14px;border-radius:12px;font-size:15px;font-weight:800}
+.btn-share{flex:1;background:#3b82f6;color:#fff;border:none;padding:14px;border-radius:12px;font-size:15px;font-weight:800}
+.toast{position:fixed;top:76px;left:50%;transform:translateX(-50%);background:#10b981;color:#022c22;padding:10px 18px;border-radius:30px;font-size:13px;font-weight:800;z-index:100;display:none;white-space:nowrap}
+</style>
+</head>
+<body>
+<header><h1>✨ ВУАЛЯ</h1><p>Карточки для маркетплейсов за 1 нажатие</p></header>
+<div id="toast" class="toast">Готово!</div>
+<div class="container">
+<div class="panel">
+<div class="panel-title">1. Фотография товара</div>
+<div class="upload-box">
+<input type="file" id="photoInput" accept="image/*" />
+<span class="upload-icon">📸</span>
+<div class="upload-text">Нажмите, чтобы выбрать фото</div>
+<div class="upload-sub">Из галереи или снять на камеру</div>
+</div>
+<div class="preview-strip" id="previewStrip"><img id="miniThumb" src="" alt="Фото" /><span>Фото загружено и готово!</span></div>
+<div class="field" style="margin-top:12px">
+<label for="photoMode">Как оформить фото на карточке:</label>
+<select id="photoMode">
+<option value="frame">В студийной рамке с тенью (для любых фото)</option>
+<option value="whiten">Выбелить светлый фон (если снято на белом)</option>
+<option value="clean">Без рамки (для PNG без фона)</option>
+</select>
+</div>
+</div>
+<div class="panel">
+<div class="panel-title">2. Текст и плашки на карточке</div>
+<div class="field"><label for="titleInput">Название товара</label><input type="text" id="titleInput" value="Беспроводные наушники PRO" maxlength="38" /></div>
+<div class="grid-2">
+<div class="field"><label for="badgeInput">Верхний стикер</label><input type="text" id="badgeInput" value="ХИТ ПРОДАЖ" maxlength="16" /></div>
+<div class="field"><label for="discountInput">Плашка скидки</label><input type="text" id="discountInput" value="-35%" maxlength="10" /></div>
+</div>
+<div class="field"><label for="feat1">Плашка 1</label><input type="text" id="feat1" value="До 24 часов работы без подзарядки" maxlength="34" /></div>
+<div class="field"><label for="feat2">Плашка 2</label><input type="text" id="feat2" value="Чистый звук и мощный бас" maxlength="34" /></div>
+<div class="field"><label for="feat3">Плашка 3</label><input type="text" id="feat3" value="Гарантия 12 месяцев • В наличии" maxlength="34" /></div>
+<div class="grid-2">
+<div class="field"><label for="priceInput">Цена</label><input type="text" id="priceInput" value="199 000 сум" maxlength="18" /></div>
+<div class="field"><label for="ratingInput">Рейтинг / Бонус</label><input type="text" id="ratingInput" value="★ 4.9 • Быстрая доставка" maxlength="24" /></div>
+</div>
+</div>
+<button class="btn-main" id="generateBtn">✨ СДЕЛАТЬ ВУАЛЯ (5 ВАРИАНТОВ)</button>
+<div id="resultsSection" style="display:none">
+<div class="results-header"><h2>Выберите нужные карточки:</h2></div>
+<div class="cards-grid" id="cardsGrid"></div>
+</div>
+</div>
+<div class="bottom-bar" id="bottomBar">
+<button class="btn-download" id="downloadSelectedBtn">💾 Скачать (0)</button>
+<button class="btn-share" id="shareSelectedBtn">📤 Отправить</button>
+</div>
+<script>
+(function(){
+var uploadedImage=null,canvases=new Array();
+var photoInput=document.getElementById('photoInput'),previewStrip=document.getElementById('previewStrip'),miniThumb=document.getElementById('miniThumb'),generateBtn=document.getElementById('generateBtn'),resultsSection=document.getElementById('resultsSection'),cardsGrid=document.getElementById('cardsGrid'),bottomBar=document.getElementById('bottomBar'),downloadSelectedBtn=document.getElementById('downloadSelectedBtn'),shareSelectedBtn=document.getElementById('shareSelectedBtn'),toastEl=document.getElementById('toast');
+
+function showToast(m){toastEl.textContent=m;toastEl.style.display='block';setTimeout(function(){toastEl.style.display='none'},2500)}
+
+photoInput.addEventListener('change',function(e){
+var f=e.target.files&&e.target.files[0];if(!f)return;
+var r=new FileReader();
+r.onload=function(ev){var img=new Image();img.onload=function(){uploadedImage=img;miniThumb.src=ev.target.result;previewStrip.style.display='flex';showToast('Фото загружено!')};img.src=ev.target.result};
+r.readAsDataURL(f);
+});
+
+function roundRect(c,x,y,w,h,r){if(w<2*r)r=w/2;if(h<2*r)r=h/2;c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+
+function wrapText(c,t,x,y,mw,lh,ml){
+var w=t.split(' '),l='',ls=new Array();
+for(var n=0;n<w.length;n++){var tl=l+w[n]+' ';if(c.measureText(tl).width>mw&&n>0){ls.push(l.trim());l=w[n]+' '}else{l=tl}}
+ls.push(l.trim());if(ml&&ls.length>ml)ls=ls.slice(0,ml);
+for(var i=0;i<ls.length;i++)c.fillText(ls[i],x,y+(i*lh));
+}
+
+function procImg(img,mode){
+var off=document.createElement('canvas'),s=Math.min(900/img.width,900/img.height,1);
+off.width=Math.round(img.width*s);off.height=Math.round(img.height*s);
+var oc=off.getContext('2d');oc.drawImage(img,0,0,off.width,off.height);
+if(mode==='whiten'){
+var id=oc.getImageData(0,0,off.width,off.height),d=id.data;
+for(var i=0;i<d.length;i+=4){var r=d[i],g=d[i+1],b=d[i+2],a=(r+g+b)/3,df=Math.max(Math.abs(r-a),Math.abs(g-a),Math.abs(b-a));if(a>195&&df<22)d[i+3]=0}
+oc.putImageData(id,0,0);
+}
+return off;
+}
+
+function drawProd(c,pc,bx,by,bw,bh,mode,fc){
+if(!pc){c.save();roundRect(c,bx+60,by+40,bw-120,bh-80,36);c.fillStyle='rgba(255,255,255,.15)';c.fill();c.fillStyle='#fff';c.font='bold 34px sans-serif';c.textAlign='center';c.fillText('ЗДЕСЬ БУДЕТ ФОТО ТОВАРА',bx+bw/2,by+bh/2);c.restore();return}
+var rt=Math.min(bw/pc.width,bh/pc.height),dw=pc.width*rt,dh=pc.height*rt,dx=bx+(bw-dw)/2,dy=by+(bh-dh)/2;
+c.save();
+if(mode==='frame'){c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=35;c.shadowOffsetY=18;roundRect(c,dx-12,dy-12,dw+24,dh+24,34);c.fillStyle=fc||'#fff';c.fill();c.shadowColor='transparent';roundRect(c,dx,dy,dw,dh,26);c.clip();c.drawImage(pc,dx,dy,dw,dh)}
+else{c.shadowColor='rgba(0,0,0,.4)';c.shadowBlur=30;c.shadowOffsetY=20;c.drawImage(pc,dx,dy,dw,dh)}
+c.restore();
+}
+
+function drawCard(c,d,pc,cfg){
+if(cfg.grad){var g=c.createLinearGradient(0,0,cfg.gx,1200);g.addColorStop(0,cfg.c1);g.addColorStop(1,cfg.c2);c.fillStyle=g}else{c.fillStyle=cfg.c1}
+c.fillRect(0,0,900,1200);
+if(cfg.topWave){c.fillStyle=cfg.waveColor;c.beginPath();c.moveTo(0,0);c.lineTo(900,0);c.lineTo(900,230);c.lineTo(0,290);c.closePath();c.fill()}
+if(cfg.glow){var rd=c.createRadialGradient(450,520,40,450,520,430);rd.addColorStop(0,cfg.glow);rd.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=rd;c.fillRect(0,100,900,880)}
+if(cfg.border){c.strokeStyle=cfg.border;c.lineWidth=4;roundRect(c,24,24,852,1152,32);c.stroke()}
+if(cfg.innerCard){roundRect(c,34,34,832,1132,34);c.fillStyle=cfg.innerCard;c.fill()}
+if(d.badge){roundRect(c,48,42,310,56,cfg.pillR);c.fillStyle=cfg.badgeBg;c.fill();c.fillStyle=cfg.badgeTxt;c.font='900 26px sans-serif';c.textAlign='center';c.fillText(d.badge.toUpperCase(),203,79)}
+if(d.discount){roundRect(c,680,42,172,72,20);c.fillStyle=cfg.discBg;c.fill();c.fillStyle=cfg.discTxt;c.font='900 40px sans-serif';c.textAlign='center';c.fillText(d.discount,766,91)}
+c.fillStyle=cfg.titleColor;c.font='900 52px sans-serif';c.textAlign='left';wrapText(c,d.title,48,162,615,58,2);
+drawProd(c,pc,70,275,760,520,d.photoMode,cfg.frameColor);
+var fs=new Array();if(d.feat1)fs.push(d.feat1);if(d.feat2)fs.push(d.feat2);if(d.feat3)fs.push(d.feat3);
+for(var i=0;i<fs.length;i++){
+var y=835+i*76;roundRect(c,48,y,804,64,18);c.fillStyle=cfg.featBg;c.fill();
+if(cfg.featBorder){c.strokeStyle=cfg.featBorder;c.lineWidth=2;c.stroke()}
+c.fillStyle=cfg.featIconColor;c.font='900 28px sans-serif';c.textAlign='left';c.fillText(cfg.icon,72,y+42);
+c.fillStyle=cfg.featTxt;c.font='700 29px sans-serif';c.fillText(fs[i],116,y+42);
+}
+if(d.price||d.rating){
+roundRect(c,48,1080,804,78,20);c.fillStyle=cfg.botBg;c.fill();
+c.fillStyle=cfg.priceColor;c.font='900 36px sans-serif';c.textAlign='left';c.fillText(d.price||'ВЫГОДНАЯ ЦЕНА',76,1131);
+c.fillStyle=cfg.rateColor;c.font='800 25px sans-serif';c.textAlign='right';c.fillText(d.rating||'★ 5.0',824,1128);
+}
+}
+
+var cfgs=[
+{grad:1,gx:900,c1:'#3b0764',c2:'#1e1b4b',glow:'rgba(217,70,239,.4)',pillR:28,badgeBg:'#facc15',badgeTxt:'#1e1b4b',discBg:'#ef4444',discTxt:'#fff',titleColor:'#fff',frameColor:'#fff',featBg:'rgba(255,255,255,.15)',featBorder:'rgba(255,255,255,.25)',featIconColor:'#facc15',icon:'✓',featTxt:'#fff',botBg:'#facc15',priceColor:'#1e1b4b',rateColor:'#1e1b4b'},
+{grad:1,gx:0,c1:'#f8fafc',c2:'#e2e8f0',topWave:1,waveColor:'#6366f1',pillR:14,badgeBg:'#fff',badgeTxt:'#4f46e5',discBg:'#ef4444',discTxt:'#fff',titleColor:'#fff',frameColor:'#fff',featBg:'#fff',featBorder:'#cbd5e1',featIconColor:'#6366f1',icon:'✓',featTxt:'#0f172a',botBg:'#0f172a',priceColor:'#fff',rateColor:'#facc15'},
+{grad:0,c1:'#090d16',glow:'rgba(14,165,233,.35)',border:'#0ea5e9',pillR:12,badgeBg:'#0ea5e9',badgeTxt:'#090d16',discBg:'#f97316',discTxt:'#fff',titleColor:'#f8fafc',frameColor:'#1e293b',featBg:'#111827',featBorder:'#38bdf8',featIconColor:'#38bdf8',icon:'⚡',featTxt:'#fff',botBg:'#f97316',priceColor:'#fff',rateColor:'#fff'},
+{grad:0,c1:'#f5ebe0',innerCard:'#fdfaf6',pillR:26,badgeBg:'#d5bdaf',badgeTxt:'#3d2c24',discBg:'#b56576',discTxt:'#fff',titleColor:'#2b211b',frameColor:'#fff',featBg:'#edede9',featIconColor:'#3d2c24',icon:'●',featTxt:'#3d2c24',botBg:'#3d2c24',priceColor:'#fdfaf6',rateColor:'#e3d5ca'},
+{grad:1,gx:900,c1:'#dc2626',c2:'#9a3412',pillR:14,badgeBg:'#fff',badgeTxt:'#dc2626',discBg:'#facc15',discTxt:'#991b1b',titleColor:'#fff',frameColor:'#fff',featBg:'#fff',featIconColor:'#dc2626',icon:'🔥',featTxt:'#991b1b',botBg:'#111827',priceColor:'#facc15',rateColor:'#fff'}
+];
+
+function updateBar(){
+var n=cardsGrid.querySelectorAll('input[type=checkbox]:checked').length;
+downloadSelectedBtn.textContent='💾 Скачать ('+n+')';
+if(n>0)bottomBar.classList.add('visible');else bottomBar.classList.remove('visible');
+}
+
+function dlCanvas(cv,idx){
+cv.toBlob(function(b){if(!b)return;var u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='Vualya_'+(idx+1)+'.png';document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(function(){URL.revokeObjectURL(u)},1000)},'image/png');
+}
+
+generateBtn.addEventListener('click',function(){
+var d={title:document.getElementById('titleInput').value.trim()||'Товар для маркетплейса',badge:document.getElementById('badgeInput').value.trim(),discount:document.getElementById('discountInput').value.trim(),feat1:document.getElementById('feat1').value.trim(),feat2:document.getElementById('feat2').value.trim(),feat3:document.getElementById('feat3').value.trim(),price:document.getElementById('priceInput').value.trim(),rating:document.getElementById('ratingInput').value.trim(),photoMode:document.getElementById('photoMode').value};
+var pc=uploadedImage?procImg(uploadedImage,d.photoMode):null;
+cardsGrid.innerHTML='';canvases=new Array();
+for(var i=0;i<cfgs.length;i++){
+(function(idx){
+var it=document.createElement('div');it.className='card-item selected';
+var wr=document.createElement('div');wr.className='card-canvas-wrap';
+var cv=document.createElement('canvas');cv.width=900;cv.height=1200;
+drawCard(cv.getContext('2d'),d,pc,cfgs[idx]);canvases.push(cv);wr.appendChild(cv);
+var ac=document.createElement('div');ac.className='card-actions';
+var lb=document.createElement('label');lb.className='check-label';
+var cb=document.createElement('input');cb.type='checkbox';cb.checked=true;cb.dataset.index=idx;
+cb.addEventListener('change',function(){if(cb.checked)it.classList.add('selected');else it.classList.remove('selected');updateBar()});
+lb.appendChild(cb);lb.appendChild(document.createTextNode('Выбрать #'+(idx+1)));
+var bt=document.createElement('button');bt.className='btn-mini';bt.textContent='💾 Скачать';
+bt.addEventListener('click',function(){dlCanvas(cv,idx);showToast('Сохраняется #'+(idx+1))});
+ac.appendChild(lb);ac.appendChild(bt);it.appendChild(wr);it.appendChild(ac);cardsGrid.appendChild(it);
+})(i);
+}
+resultsSection.style.display='block';updateBar();resultsSection.scrollIntoView({behavior:'smooth'});showToast('Вуаля! 5 карточек готовы');
+});
+downloadSelectedBtn.addEventListener('click',function(){
+var cbs=cardsGrid.querySelectorAll('input:checked');
+for(var i=0;i<cbs.length;i++){(function(p,cb){setTimeout(function(){var ix=parseInt(cb.dataset.index,10);dlCanvas(canvases[ix],ix)},p*400)})(i,cbs[i])}
+showToast('Скачивание '+cbs.length+' шт...');
+});
+
+shareSelectedBtn.addEventListener('click',function(){
+var cbs=cardsGrid.querySelectorAll('input:checked');
+if(cbs.length===0)return;
+if(!navigator.share||!navigator.canShare){downloadSelectedBtn.click();return}
+var fls=new Array(),dn=0;
+for(var i=0;i<cbs.length;i++){
+(function(cb){var ix=parseInt(cb.dataset.index,10);canvases[ix].toBlob(function(b){if(b)fls.push(new File([b],'Vualya_'+(ix+1)+'.png',{type:'image/png'}));dn++;if(dn===cbs.length){if(navigator.canShare({files:fls}))navigator.share({files:fls,title:'Карточки Вуаля'}).catch(function(){});else downloadSelectedBtn.click()}},'image/png')})(cbs[i]);
+}
+});
+})();
+</script>
+</body>
+</html>
+
+
+
+
+
