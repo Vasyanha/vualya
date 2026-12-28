@@ -1,0 +1,13 @@
+{
+  "name": "vualya",
+  "version": "1.0.0",
+  "description": "Генератор карточек Вуаля",
+  "main": "index.html",
+  "dependencies": {
+    "@capacitor/android": "5.7.4",
+    "@capacitor/core": "5.7.4"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "5.7.4"
+  }
+}
