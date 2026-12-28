@@ -169,19 +169,39 @@ var cfgs=[
 {grad:0,c1:'#f5ebe0',innerCard:'#fdfaf6',pillR:26,badgeBg:'#d5bdaf',badgeTxt:'#3d2c24',discBg:'#b56576',discTxt:'#fff',titleColor:'#2b211b',frameColor:'#fff',featBg:'#edede9',featIconColor:'#3d2c24',icon:'●',featTxt:'#3d2c24',botBg:'#3d2c24',priceColor:'#fdfaf6',rateColor:'#e3d5ca'},
 {grad:1,gx:900,c1:'#dc2626',c2:'#9a3412',pillR:14,badgeBg:'#fff',badgeTxt:'#dc2626',discBg:'#facc15',discTxt:'#991b1b',titleColor:'#fff',frameColor:'#fff',featBg:'#fff',featIconColor:'#dc2626',icon:'🔥',featTxt:'#991b1b',botBg:'#111827',priceColor:'#facc15',rateColor:'#fff'}
 ];
-
 function updateBar(){
-var n=cardsGrid.querySelectorAll('input[type=checkbox]:checked').length;
+var n=cardsGrid.querySelectorAll('input:checked').length;
 downloadSelectedBtn.textContent='💾 Скачать ('+n+')';
 if(n>0)bottomBar.classList.add('visible');else bottomBar.classList.remove('visible');
 }
 
-function dlCanvas(cv,idx){
-cv.toBlob(function(b){if(!b)return;var u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='Vualya_'+(idx+1)+'.png';document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(function(){URL.revokeObjectURL(u)},1000)},'image/png');
+function getCap(){
+return (window.Capacitor&&window.Capacitor.Plugins)?window.Capacitor.Plugins:null;
+}
+
+async function dlCanvas(cv,idx,silent){
+var name='Vualya_'+(idx+1)+'_'+Date.now()+'.jpg';
+var url=cv.toDataURL('image/jpeg',0.95);
+var cap=getCap();
+if(cap&&cap.Filesystem){
+try{
+if(cap.Filesystem.requestPermissions)await cap.Filesystem.requestPermissions();
+var b64=url.slice(url.indexOf(',')+1);
+await cap.Filesystem.writeFile({path:'Vualya/'+name,data:b64,directory:'DOCUMENTS',recursive:true});
+if(!silent)showToast('✅ Сохранено: Документы / Vualya');
+return true;
+}catch(e){
+showToast('Ошибка: '+(e&&e.message?e.message:'нет доступа'));
+return false;
+}
+}
+cv.toBlob(function(b){if(!b)return;var u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(function(){URL.revokeObjectURL(u)},1000)},'image/jpeg',0.95);
+if(!silent)showToast('Сохраняется #'+(idx+1));
+return true;
 }
 
 generateBtn.addEventListener('click',function(){
-var d={title:document.getElementById('titleInput').value.trim()||'Товар для маркетплейса',badge:document.getElementById('badgeInput').value.trim(),discount:document.getElementById('discountInput').value.trim(),feat1:document.getElementById('feat1').value.trim(),feat2:document.getElementById('feat2').value.trim(),feat3:document.getElementById('feat3').value.trim(),price:document.getElementById('priceInput').value.trim(),rating:document.getElementById('ratingInput').value.trim(),photoMode:document.getElementById('photoMode').value};
+var d={title:document.getElementById('titleInput').value.trim()||'Товар',badge:document.getElementById('badgeInput').value.trim(),discount:document.getElementById('discountInput').value.trim(),feat1:document.getElementById('feat1').value.trim(),feat2:document.getElementById('feat2').value.trim(),feat3:document.getElementById('feat3').value.trim(),price:document.getElementById('priceInput').value.trim(),rating:document.getElementById('ratingInput').value.trim(),photoMode:document.getElementById('photoMode').value};
 var pc=uploadedImage?procImg(uploadedImage,d.photoMode):null;
 cardsGrid.innerHTML='';canvases=new Array();
 for(var i=0;i<cfgs.length;i++){
@@ -196,31 +216,43 @@ var cb=document.createElement('input');cb.type='checkbox';cb.checked=true;cb.dat
 cb.addEventListener('change',function(){if(cb.checked)it.classList.add('selected');else it.classList.remove('selected');updateBar()});
 lb.appendChild(cb);lb.appendChild(document.createTextNode('Выбрать #'+(idx+1)));
 var bt=document.createElement('button');bt.className='btn-mini';bt.textContent='💾 Скачать';
-bt.addEventListener('click',function(){dlCanvas(cv,idx);showToast('Сохраняется #'+(idx+1))});
+bt.addEventListener('click',function(){dlCanvas(cv,idx,false)});
 ac.appendChild(lb);ac.appendChild(bt);it.appendChild(wr);it.appendChild(ac);cardsGrid.appendChild(it);
 })(i);
 }
 resultsSection.style.display='block';updateBar();resultsSection.scrollIntoView({behavior:'smooth'});showToast('Вуаля! 5 карточек готовы');
 });
-downloadSelectedBtn.addEventListener('click',function(){
-var cbs=cardsGrid.querySelectorAll('input:checked');
-for(var i=0;i<cbs.length;i++){(function(p,cb){setTimeout(function(){var ix=parseInt(cb.dataset.index,10);dlCanvas(canvases[ix],ix)},p*400)})(i,cbs[i])}
-showToast('Скачивание '+cbs.length+' шт...');
+
+downloadSelectedBtn.addEventListener('click',async function(){
+var cbs=cardsGrid.querySelectorAll('input:checked'),ok=0;
+for(var i=0;i<cbs.length;i++){var ix=parseInt(cbs[i].dataset.index,10);if(await dlCanvas(canvases[ix],ix,true))ok++;}
+if(ok>0)showToast('✅ Сохранено '+ok+' шт. в Документы / Vualya');
 });
 
-shareSelectedBtn.addEventListener('click',function(){
-var cbs=cardsGrid.querySelectorAll('input:checked');
-if(cbs.length===0)return;
-if(!navigator.share||!navigator.canShare){downloadSelectedBtn.click();return}
-var fls=new Array(),dn=0;
+shareSelectedBtn.addEventListener('click',async function(){
+var cbs=cardsGrid.querySelectorAll('input:checked');if(!cbs.length)return;
+var cap=getCap();
+if(cap&&cap.Filesystem&&cap.Share){
+try{
+var uris=new Array();
 for(var i=0;i<cbs.length;i++){
-(function(cb){var ix=parseInt(cb.dataset.index,10);canvases[ix].toBlob(function(b){if(b)fls.push(new File([b],'Vualya_'+(ix+1)+'.png',{type:'image/png'}));dn++;if(dn===cbs.length){if(navigator.canShare({files:fls}))navigator.share({files:fls,title:'Карточки Вуаля'}).catch(function(){});else downloadSelectedBtn.click()}},'image/png')})(cbs[i]);
+var ix=parseInt(cbs[i].dataset.index,10);
+var url=canvases[ix].toDataURL('image/jpeg',0.95);
+var b64=url.slice(url.indexOf(',')+1);
+var r=await cap.Filesystem.writeFile({path:'share_'+(ix+1)+'_'+Date.now()+'.jpg',data:b64,directory:'CACHE'});
+uris.push(r.uri);
 }
+await cap.Share.share({title:'Карточки Вуаля',files:uris});
+}catch(e){showToast('Ошибка отправки');}
+return;
+}
+downloadSelectedBtn.click();
 });
 })();
 </script>
 </body>
 </html>
+
 
 
 
