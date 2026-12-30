@@ -1,820 +1,620 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Вуаля 2.0 — Генератор инфографики</title>
-  <style>
-    :root {
-      --bg-main: #0f172a;
-      --bg-card: #1e293b;
-      --bg-input: #0f172a;
-      --border: #334155;
-      --accent: #6366f1;
-      --accent-hover: #4f46e5;
-      --green: #10b981;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      background-color: var(--bg-main);
-      color: var(--text-main);
-      padding-bottom: 92px;
-    }
-
-    .header {
-      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
-      padding: 20px 16px;
-      text-align: center;
-      border-bottom-left-radius: 20px;
-      border-bottom-right-radius: 20px;
-      box-shadow: 0 4px 20px rgba(79, 70, 229, 0.35);
-    }
-
-    .header h1 {
-      font-size: 22px;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-    }
-
-    .header p {
-      font-size: 13px;
-      color: #e0e7ff;
-      margin-top: 4px;
-    }
-
-    .container {
-      max-width: 540px;
-      margin: 0 auto;
-      padding: 16px;
-    }
-
-    .section {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px;
-      margin-bottom: 16px;
-    }
-
-    .section-title {
-      font-size: 16px;
-      font-weight: 700;
-      margin-bottom: 14px;
-      color: #ffffff;
-    }
-
-    .upload-box {
-      border: 2px dashed #475569;
-      background: rgba(15, 23, 42, 0.6);
-      border-radius: 14px;
-      padding: 22px 16px;
-      text-align: center;
-      cursor: pointer;
-      transition: border-color 0.2s;
-    }
-
-    .upload-box:active {
-      border-color: var(--accent);
-    }
-
-    .upload-icon {
-      font-size: 32px;
-      margin-bottom: 8px;
-    }
-
-    .upload-title {
-      font-size: 15px;
-      font-weight: 700;
-      color: #fff;
-    }
-
-    .upload-sub {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-top: 4px;
-      line-height: 1.4;
-    }
-
-    .preview-status {
-      display: none;
-      align-items: center;
-      gap: 12px;
-      background: #0f172a;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      margin-top: 12px;
-    }
-
-    .preview-status.active {
-      display: flex;
-    }
-
-    .preview-thumb {
-      width: 44px;
-      height: 44px;
-      border-radius: 8px;
-      object-fit: contain;
-      background: #ffffff;
-      padding: 2px;
-    }
-
-    .preview-text {
-      font-size: 14px;
-      font-weight: 600;
-      color: #34d399;
-    }
-
-    .field-group {
-      margin-top: 14px;
-    }
-
-    .field-label {
-      display: block;
-      font-size: 13px;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-    }
-
-    select, input[type="text"] {
-      width: 100%;
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      color: #ffffff;
-      font-size: 15px;
-      padding: 12px 14px;
-      outline: none;
-    }
-
-    select:focus, input[type="text"]:focus {
-      border-color: var(--accent);
-    }
-
-    .input-wrap {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-
-    .input-wrap input {
-      padding-right: 38px;
-    }
-
-    .clear-btn {
-      position: absolute;
-      right: 10px;
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      border: none;
-      background: #334155;
-      color: #cbd5e1;
-      font-size: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .cards-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-
-    .select-all-btn {
-      background: transparent;
-      border: 1px solid var(--border);
-      color: #cbd5e1;
-      font-size: 12px;
-      padding: 6px 10px;
-      border-radius: 8px;
-      cursor: pointer;
-    }
-
-    .cards-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 16px;
-    }
-
-    .card-item {
-      background: #0f172a;
-      border: 2px solid var(--border);
-      border-radius: 14px;
-      padding: 10px;
-      transition: border-color 0.2s;
-    }
-
-    .card-item.selected {
-      border-color: var(--green);
-    }
-
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-      font-size: 13px;
-      font-weight: 600;
-    }
-
-    .card-checkbox {
-      width: 18px;
-      height: 18px;
-      accent-color: var(--green);
-    }
-
-    canvas {
-      width: 100%;
-      height: auto;
-      border-radius: 10px;
-      display: block;
-      background: #ffffff;
-    }
-
-    .bottom-bar {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: rgba(15, 23, 42, 0.95);
-      backdrop-filter: blur(10px);
-      border-top: 1px solid var(--border);
-      padding: 12px 16px;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      z-index: 100;
-    }
-
-    .btn-action {
-      border: none;
-      border-radius: 12px;
-      padding: 14px 12px;
-      font-size: 15px;
-      font-weight: 700;
-      color: #ffffff;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-    }
-
-    .btn-download {
-      background: var(--green);
-    }
-
-    .btn-share {
-      background: #2563eb;
-    }
-
-    .toast {
-      position: fixed;
-      top: 16px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #1e293b;
-      color: #ffffff;
-      border: 1px solid #475569;
-      padding: 10px 18px;
-      border-radius: 99px;
-      font-size: 13px;
-      font-weight: 600;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
-      z-index: 999;
-      display: none;
-    }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Вуаля — Инфографика 3:4</title>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--input:#0f172a;--border:#334155;--text:#f8fafc;--muted:#94a3b8;--accent:#3b82f6;--green:#10b981}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+body{background:var(--bg);color:var(--text);padding:14px 14px 96px}
+h1{font-size:20px;font-weight:800;margin-bottom:4px}
+.sub{font-size:12px;color:var(--muted);margin-bottom:14px}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:14px}
+.panel-title{font-size:14px;font-weight:700;margin-bottom:10px;color:#e2e8f0;display:flex;justify-content:space-between;align-items:center}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.field{margin-bottom:10px}
+.field:last-child{margin-bottom:0}
+.field label{display:block;font-size:11px;color:var(--muted);margin-bottom:4px}
+.input-wrap{position:relative;display:flex;align-items:center}
+input[type="text"]{width:100%;background:var(--input);border:1px solid var(--border);color:#fff;padding:10px 30px 10px 10px;border-radius:10px;font-size:13px;outline:none}
+input[type="text"]:focus{border-color:var(--accent)}
+.clear-btn{position:absolute;right:8px;background:#334155;color:#cbd5e1;border:none;width:18px;height:18px;border-radius:50%;font-size:11px;display:flex;align-items:center;justify-content:center}
+.file-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;font-weight:700;font-size:14px;border-radius:10px;text-align:center}
+input[type="file"]{display:none}
+.photo-modes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.mode-btn{background:var(--input);border:1px solid var(--border);color:var(--muted);padding:8px 4px;border-radius:8px;font-size:11px;font-weight:600;text-align:center}
+.mode-btn.active{border-color:var(--accent);background:rgba(59,130,246,0.18);color:#fff}
+.tpl-card{background:var(--card);border:2px solid var(--border);border-radius:16px;padding:12px;margin-bottom:14px}
+.tpl-card.selected{border-color:var(--green)}
+.tpl-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.tpl-name{font-size:14px;font-weight:700}
+.chk{width:24px;height:24px;border-radius:6px;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px}
+.tpl-card.selected .chk{background:var(--green);border-color:var(--green);color:#fff}
+.canvas-wrap{width:100%;aspect-ratio:3/4;border-radius:10px;overflow:hidden;background:#0b1120}
+.canvas-wrap canvas{width:100%;height:100%;display:block}
+.btn-all{background:#334155;border:none;color:#fff;padding:5px 10px;border-radius:8px;font-size:11px;font-weight:600}
+.bottom-bar{position:fixed;bottom:0;left:0;right:0;background:rgba(15,23,42,0.96);border-top:1px solid var(--border);padding:10px 14px;display:grid;grid-template-columns:1fr 1fr;gap:10px;z-index:100}
+.action-btn{border:none;border-radius:12px;padding:13px 10px;font-size:14px;font-weight:800;color:#fff;display:flex;align-items:center;justify-content:center;gap:6px}
+.btn-save{background:var(--green)}
+.btn-share{background:var(--accent)}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#0f172a;border:1px solid var(--green);color:#fff;padding:10px 16px;border-radius:99px;font-size:13px;font-weight:700;z-index:200;display:none;white-space:nowrap}
+</style>
 </head>
 <body>
+<div class="toast" id="toast">Готово!</div>
+<h1>✨ Вуаля — Инфографика 3:4</h1>
+<div class="sub">5 дизайнов для Wildberries, Ozon и Uzum Market</div>
 
-  <div id="toast" class="toast"></div>
-
-  <div class="header">
-    <h1>✨ ВУАЛЯ 2.0</h1>
-    <p>Продающая инфографика как у топ-селлеров</p>
+<div class="panel">
+  <div class="panel-title">1. Фотография товара</div>
+  <label class="file-btn" for="photoInput">📸 Загрузить фото из галереи</label>
+  <input type="file" id="photoInput" accept="image/*" />
+  <div class="photo-modes">
+    <button type="button" class="mode-btn active" data-mode="clean">Без рамки</button>
+    <button type="button" class="mode-btn" data-mode="frame">Белая рамка</button>
+    <button type="button" class="mode-btn" data-mode="whiten">Убрать белый фон</button>
   </div>
+</div>
 
-  <div class="container">
-    <!-- 1. Фото -->
-    <div class="section">
-      <div class="section-title">1. Фотография товара</div>
-      <input type="file" id="fileInput" accept="image/*" style="display: none;" />
-      <div class="upload-box" onclick="document.getElementById('fileInput').click()">
-        <div class="upload-icon">📸</div>
-        <div class="upload-title">Выбрать фото товара</div>
-        <div class="upload-sub">Подойдёт фото без фона или обычное фото с телефона</div>
-      </div>
-
-      <div id="previewStatus" class="preview-status">
-        <img id="previewThumb" class="preview-thumb" src="" alt="Фото" />
-        <div class="preview-text">Фото загружено!</div>
-      </div>
-
-      <div class="field-group">
-        <label class="field-label" for="photoMode">Обработка фото:</label>
-        <select id="photoMode" onchange="renderAll()">
-          <option value="shadow">Товар по центру с мягкой тенью</option>
-          <option value="plate">На аккуратной светлой подложке</option>
-          <option value="raw">Без изменений (во всю область)</option>
-        </select>
-      </div>
-    </div>
-
-    <!-- 2. Текст (без пресетов, чистое поле ввода) -->
-    <div class="section">
-      <div class="section-title">2. Текст и крупные цифры</div>
-
-      <div class="field-group" style="margin-top: 0;">
-        <label class="field-label" for="mainTitle">Главный заголовок</label>
-        <div class="input-wrap">
-          <input type="text" id="mainTitle" placeholder="Введите название товара..." oninput="renderAll()" />
-          <button type="button" class="clear-btn" onclick="clearField('mainTitle')">✕</button>
-        </div>
-      </div>
-
-      <div class="field-group">
-        <label class="field-label" for="subTitle">Подзаголовок / Слоган</label>
-        <div class="input-wrap">
-          <input type="text" id="subTitle" placeholder="Например: Премиум качество • Гарантия" oninput="renderAll()" />
-          <button type="button" class="clear-btn" onclick="clearField('subTitle')">✕</button>
-        </div>
-      </div>
-
-      <div class="grid-2">
-        <div class="field-group">
-          <label class="field-label" for="bigStat">Главная цифра / Акцент</label>
-          <div class="input-wrap">
-            <input type="text" id="bigStat" placeholder="Например: 100%" oninput="renderAll()" />
-            <button type="button" class="clear-btn" onclick="clearField('bigStat')">✕</button>
-          </div>
-        </div>
-
-        <div class="field-group">
-          <label class="field-label" for="badgeText">Верхняя плашка</label>
-          <div class="input-wrap">
-            <input type="text" id="badgeText" placeholder="Например: ХИТ ПРОДАЖ" oninput="renderAll()" />
-            <button type="button" class="clear-btn" onclick="clearField('badgeText')">✕</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="field-group">
-        <label class="field-label" for="feat1">Преимущество 1</label>
-        <div class="input-wrap">
-          <input type="text" id="feat1" placeholder="Например: Прочный материал" oninput="renderAll()" />
-          <button type="button" class="clear-btn" onclick="clearField('feat1')">✕</button>
-        </div>
-      </div>
-
-      <div class="field-group">
-        <label class="field-label" for="feat2">Преимущество 2</label>
-        <div class="input-wrap">
-          <input type="text" id="feat2" placeholder="Например: Быстрая доставка" oninput="renderAll()" />
-          <button type="button" class="clear-btn" onclick="clearField('feat2')">✕</button>
-        </div>
-      </div>
-
-      <div class="field-group">        <label class="field-label" for="feat3">Преимущество 3</label>
-        <div class="input-wrap">
-          <input type="text" id="feat3" placeholder="Например: Гарантия 1 год" oninput="renderAll()" />
-          <button type="button" class="clear-btn" onclick="clearField('feat3')">✕</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- 3. Карточки -->
-    <div class="section">
-      <div class="cards-header">
-        <div class="section-title" style="margin-bottom: 0;">3. Выберите карточки (3:4)</div>
-        <button type="button" class="select-all-btn" onclick="toggleSelectAll()">Выбрать все</button>
-      </div>
-      <div id="cardsGrid" class="cards-grid"></div>
-    </div>
+<div class="panel">
+  <div class="panel-title">2. Текст и характеристики</div>
+  <div class="field"><label>Главный заголовок</label><div class="input-wrap"><input type="text" id="inTitle" value="КАБЕЛЬ БЫСТРОЙ ЗАРЯДКИ" /><button type="button" class="clear-btn" data-clr="inTitle">×</button></div></div>
+  <div class="grid-2">
+    <div class="field"><label>Подзаголовок / Тип</label><div class="input-wrap"><input type="text" id="inSub" value="USB / TYPE-C" /><button type="button" class="clear-btn" data-clr="inSub">×</button></div></div>
+    <div class="field"><label>Бейдж / Акция</label><div class="input-wrap"><input type="text" id="inBadge" value="ХИТ ПРОДАЖ" /><button type="button" class="clear-btn" data-clr="inBadge">×</button></div></div>
   </div>
-
-  <!-- Нижняя панель -->
-  <div class="bottom-bar">
-    <button type="button" class="btn-action btn-download" onclick="downloadSelected()">
-      💾 <span id="downloadLabel">Скачать (5)</span>
-    </button>
-    <button type="button" class="btn-action btn-share" onclick="shareSelected()">
-      📤 Отправить
-    </button>
+  <div class="grid-2">
+    <div class="field"><label>Главная цифра 1</label><div class="input-wrap"><input type="text" id="inStat1" value="120W" /><button type="button" class="clear-btn" data-clr="inStat1">×</button></div></div>
+    <div class="field"><label>Подпись цифры 1</label><div class="input-wrap"><input type="text" id="inStat1Sub" value="мощность" /><button type="button" class="clear-btn" data-clr="inStat1Sub">×</button></div></div>
   </div>
+  <div class="grid-2">
+    <div class="field"><label>Главная цифра 2</label><div class="input-wrap"><input type="text" id="inStat2" value="1 метр" /><button type="button" class="clear-btn" data-clr="inStat2">×</button></div></div>
+    <div class="field"><label>Подпись цифры 2</label><div class="input-wrap"><input type="text" id="inStat2Sub" value="длина кабеля" /><button type="button" class="clear-btn" data-clr="inStat2Sub">×</button></div></div>
+  </div>
+  <div class="field"><label>Преимущество 1</label><div class="input-wrap"><input type="text" id="inF1" value="Быстрая зарядка 50% за 30 мин" /><button type="button" class="clear-btn" data-clr="inF1">×</button></div></div>
+  <div class="field"><label>Преимущество 2</label><div class="input-wrap"><input type="text" id="inF2" value="Усиленная защита от перегибов" /><button type="button" class="clear-btn" data-clr="inF2">×</button></div></div>
+  <div class="field"><label>Преимущество 3</label><div class="input-wrap"><input type="text" id="inF3" value="Гарантия 12 месяцев" /><button type="button" class="clear-btn" data-clr="inF3">×</button></div></div>
+  <div class="field"><label>Нижний акцент / Подарок</label><div class="input-wrap"><input type="text" id="inGift" value="Стяжка-липучка в подарок" /><button type="button" class="clear-btn" data-clr="inGift">×</button></div></div>
+</div>
 
-  <script>
-    const THEMES = [
-      { id: 0, name: "1. Премиум Тёмный (Люкс)", bg1: "#0f172a", bg2: "#1e1b4b", accent: "#f59e0b", text: "#ffffff", sub: "#cbd5e1", pillBg: "rgba(255,255,255,0.12)", pillText: "#ffffff" },
-      { id: 1, name: "2. Яркий Маркетплейс (Фиолет)", bg1: "#4c1d95", bg2: "#7c3aed", accent: "#fde047", text: "#ffffff", sub: "#ede9fe", pillBg: "#ffffff", pillText: "#4c1d95" },
-      { id: 2, name: "3. Чистый Минимализм (Светлый)", bg1: "#f8fafc", bg2: "#e2e8f0", accent: "#2563eb", text: "#0f172a", sub: "#475569", pillBg: "#ffffff", pillText: "#0f172a" },
-      { id: 3, name: "4. Эко / Натуральный (Изумруд)", bg1: "#064e3b", bg2: "#047857", accent: "#a7f3d0", text: "#ffffff", sub: "#d1fae5", pillBg: "rgba(255,255,255,0.16)", pillText: "#ffffff" },
-      { id: 4, name: "5. Контрастный Красный (Акция)", bg1: "#7f1d1d", bg2: "#dc2626", accent: "#fef08a", text: "#ffffff", sub: "#fee2e2", pillBg: "#ffffff", pillText: "#991b1b" }
-    ];
+<div class="panel">
+  <div class="panel-title">
+    <span>3. Выберите карточки (3:4)</span>
+    <button type="button" class="btn-all" id="btnAll">Выбрать все</button>
+  </div>
+  <div id="cardsList"></div>
+</div>
 
-    let uploadedImg = null;
-    const selectedSet = new Set([0, 1, 2, 3, 4]);
+<div class="bottom-bar">
+  <button type="button" class="action-btn btn-save" id="btnSave">💾 Скачать (5)</button>
+  <button type="button" class="action-btn btn-share" id="btnShare">📤 Отправить</button>
+</div>
+<script>
+(function(){
+var rawImg=null,procImg=null,photoMode='clean',canvases=new Array();
+var templates=[
+{id:'bg_photo',name:'1. Фото на весь фон + плашки'},
+{id:'podium',name:'2. Промо Подиум (Фиолет)'},
+{id:'tech_blue',name:'3. Яркий Техно (Синий блок)'},
+{id:'dark_stripe',name:'4. Тёмный Премиум с лентой'},
+{id:'info_list',name:'5. Инфо-список с иконками'}
+];
+var selected=[true,true,true,true,true];
 
-    function showToast(msg) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.style.display = "block";
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 2600);
-    }
+function toast(msg){
+var t=document.getElementById('toast');
+t.textContent=msg;t.style.display='block';
+clearTimeout(window._tt);
+window._tt=setTimeout(function(){t.style.display='none'},2600);
+}
 
-    function clearField(id) {
-      const el = document.getElementById(id);
-      if (el) {
-        el.value = "";
-        el.focus();
-        renderAll();
-      }
-    }
+function rrect(c,x,y,w,h,r){
+if(w<2*r)r=w/2;if(h<2*r)r=h/2;
+c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);
+c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();
+}
 
-    function initCards() {
-      const grid = document.getElementById("cardsGrid");
-      grid.innerHTML = "";
-      THEMES.forEach((theme, idx) => {
-        const item = document.createElement("div");
-        item.className = "card-item selected";
-        item.id = "cardItem_" + idx;
-        item.innerHTML = `
-          <div class="card-top">
-            <span>${theme.name}</span>
-            <input type="checkbox" class="card-checkbox" id="chk_${idx}" checked onchange="toggleCard(${idx})" />
-          </div>
-          <canvas id="canvas_${idx}" width="900" height="1200"></canvas>
-        `;
-        grid.appendChild(item);
-      });
-      updateCounter();
-      renderAll();
-    }
+function wrapLines(c,text,maxW,maxLines){
+var words=(text||'').split(/\s+/),lines=new Array(),line='';
+for(var i=0;i<words.length;i++){
+var test=line?line+' '+words[i]:words[i];
+if(c.measureText(test).width>maxW&&line){lines.push(line);line=words[i]}
+else{line=test}
+}
+if(line)lines.push(line);
+if(maxLines&&lines.length>maxLines)lines=lines.slice(0,maxLines);
+return lines;
+}
 
-    function toggleCard(idx) {
-      const chk = document.getElementById("chk_" + idx);
-      const item = document.getElementById("cardItem_" + idx);
-      if (chk.checked) {
-        selectedSet.add(idx);
-        item.classList.add("selected");
-      } else {
-        selectedSet.delete(idx);
-        item.classList.remove("selected");
-      }
-      updateCounter();
-    }
+function drawLines(c,lines,x,y,lh){
+for(var i=0;i<lines.length;i++)c.fillText(lines[i],x,y+i*lh);
+}
 
-    function toggleSelectAll() {
-      const allSelected = selectedSet.size === THEMES.length;
-      THEMES.forEach((_, idx) => {
-        const chk = document.getElementById("chk_" + idx);
-        const item = document.getElementById("cardItem_" + idx);
-        if (allSelected) {
-          selectedSet.delete(idx);
-          chk.checked = false;
-          item.classList.remove("selected");
-        } else {
-          selectedSet.add(idx);
-          chk.checked = true;
-          item.classList.add("selected");
-        }
-      });
-      updateCounter();
-    }
+function processImage(){
+if(!rawImg){procImg=null;return}
+var off=document.createElement('canvas');
+var s=Math.min(1000/rawImg.width,1000/rawImg.height,1);
+off.width=Math.round(rawImg.width*s);off.height=Math.round(rawImg.height*s);
+var oc=off.getContext('2d');
+oc.drawImage(rawImg,0,0,off.width,off.height);
+if(photoMode==='whiten'){
+var id=oc.getImageData(0,0,off.width,off.height),d=id.data;
+for(var i=0;i<d.length;i+=4){
+var r=d[i],g=d[i+1],b=d[i+2],avg=(r+g+b)/3;
+var diff=Math.max(Math.abs(r-avg),Math.abs(g-avg),Math.abs(b-avg));
+if(avg>205&&diff<22)d[i+3]=0;
+}
+oc.putImageData(id,0,0);
+}
+procImg=off;
+}
 
-    function updateCounter() {
-      document.getElementById("downloadLabel").textContent = `Скачать (${selectedSet.size})`;
-    }
+function drawProduct(c,bx,by,bw,bh,shadow){
+if(!procImg){
+c.save();rrect(c,bx+40,by+40,bw-80,bh-80,32);
+c.fillStyle='rgba(255,255,255,0.14)';c.fill();
+c.strokeStyle='rgba(255,255,255,0.35)';c.lineWidth=3;c.stroke();
+c.fillStyle='#ffffff';c.font='800 30px sans-serif';c.textAlign='center';
+c.fillText('ВАШЕ ФОТО ТОВАРА',bx+bw/2,by+bh/2);
+c.restore();return;
+}
+var rt=Math.min(bw/procImg.width,bh/procImg.height);
+var dw=procImg.width*rt,dh=procImg.height*rt;
+var dx=bx+(bw-dw)/2,dy=by+(bh-dh)/2;
+c.save();
+if(photoMode==='frame'){
+c.shadowColor='rgba(0,0,0,0.3)';c.shadowBlur=30;c.shadowOffsetY=14;
+rrect(c,dx-14,dy-14,dw+28,dh+28,28);c.fillStyle='#ffffff';c.fill();
+c.shadowColor='transparent';rrect(c,dx,dy,dw,dh,20);c.clip();
+c.drawImage(procImg,dx,dy,dw,dh);
+}else{
+if(shadow){c.shadowColor='rgba(0,0,0,0.42)';c.shadowBlur=34;c.shadowOffsetY=18}
+c.drawImage(procImg,dx,dy,dw,dh);
+}
+c.restore();
+}
 
-    document.getElementById("fileInput").addEventListener("change", function(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(ev) {
-        const img = new Image();
-        img.onload = function() {
-          uploadedImg = img;
-          document.getElementById("previewThumb").src = ev.target.result;
-          document.getElementById("previewStatus").classList.add("active");
-          renderAll();
-          showToast("Фото успешно загружено");
-        };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
-    });
+function getData(){
+return {
+title:document.getElementById('inTitle').value.trim()||'НАЗВАНИЕ ТОВАРА',
+sub:document.getElementById('inSub').value.trim(),
+badge:document.getElementById('inBadge').value.trim(),
+s1:document.getElementById('inStat1').value.trim(),
+s1s:document.getElementById('inStat1Sub').value.trim(),
+s2:document.getElementById('inStat2').value.trim(),
+s2s:document.getElementById('inStat2Sub').value.trim(),
+f1:document.getElementById('inF1').value.trim(),
+f2:document.getElementById('inF2').value.trim(),
+f3:document.getElementById('inF3').value.trim(),
+gift:document.getElementById('inGift').value.trim()
+};
+}
 
-    function roundRect(ctx, x, y, w, h, r) {
-      ctx.beginPath();
-      ctx.moveTo(x + r, y);
-      ctx.arcTo(x + w, y, x + w, y + h, r);
-      ctx.arcTo(x + w, y + h, x, y + h, r);
-      ctx.arcTo(x, y + h, x, y, r);
-      ctx.arcTo(x, y, x + w, y, r);
-      ctx.closePath();
-    }
+function drawT1(c,d){
+c.fillStyle='#cbbba8';c.fillRect(0,0,900,1200);
+if(rawImg){
+var sc=Math.max(900/rawImg.width,1200/rawImg.height);
+var w=rawImg.width*sc,h=rawImg.height*sc;
+c.drawImage(rawImg,(900-w)/2,(1200-h)/2,w,h);
+}else{
+drawProduct(c,120,280,660,560,true);
+}
+var gr=c.createLinearGradient(0,0,0,1200);
+gr.addColorStop(0,'rgba(255,255,255,0.68)');
+gr.addColorStop(0.32,'rgba(255,255,255,0)');
+gr.addColorStop(0.75,'rgba(0,0,0,0)');
+gr.addColorStop(1,'rgba(0,0,0,0.48)');
+c.fillStyle=gr;c.fillRect(0,0,900,1200);
 
-    function wrapText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
-      if (!text) return 0;
-      const words = text.split(" ");
-      let line = "";
-      let linesCount = 0;
-      for (let n = 0; n < words.length; n++) {
-        const testLine = line + words[n] + " ";
-        const metrics = ctx.measureText(testLine);
-        if (metrics.width > maxWidth && n > 0) {
-          ctx.fillText(line.trim(), x, y + linesCount * lineHeight);
-          line = words[n] + " ";
-          linesCount++;
-          if (linesCount >= maxLines) return linesCount;
-        } else {
-          line = testLine;
-        }
-      }
-      if (linesCount < maxLines) {
-        ctx.fillText(line.trim(), x, y + linesCount * lineHeight);
-        linesCount++;
-      }
-      return linesCount;
-    }
+c.fillStyle='#111111';c.font='900 66px sans-serif';c.textAlign='left';
+var tLines=wrapLines(c,d.title.toUpperCase(),780,2);
+drawLines(c,tLines,52,106,74);
 
-    function renderCard(idx) {
-      const canvas = document.getElementById("canvas_" + idx);
-      if (!canvas) return;
-      const ctx = canvas.getContext("2d");
-      const W = 900;
-      const H = 1200;
-      const theme = THEMES[idx];
+var pills=new Array();
+if(d.f1)pills.push({ico:'✦',txt:d.f1});
+if(d.f2)pills.push({ico:'✓',txt:d.f2});
+if(d.f3)pills.push({ico:'✥',txt:d.f3});
+for(var i=0;i<pills.length;i++){
+var py=450+i*116;
+rrect(c,430,py,422,92,18);
+c.fillStyle='rgba(75,63,54,0.82)';c.fill();
+rrect(c,446,py+18,56,56,12);
+c.fillStyle='rgba(255,255,255,0.22)';c.fill();
+c.fillStyle='#fff';c.font='900 28px sans-serif';c.textAlign='center';
+c.fillText(pills[i].ico,474,py+56);
+c.textAlign='left';c.font='800 24px sans-serif';
+var pl=wrapLines(c,pills[i].txt.toUpperCase(),320,2);
+drawLines(c,pl,518,py+(pl.length>1?42:55),28);
+}
 
-      const mainTitle = document.getElementById("mainTitle").value.trim().toUpperCase();
-      const subTitle = document.getElementById("subTitle").value.trim();
-      const bigStat = document.getElementById("bigStat").value.trim();
-      const badgeText = document.getElementById("badgeText").value.trim().toUpperCase();
-      const feats = [
-        document.getElementById("feat1").value.trim(),
-        document.getElementById("feat2").value.trim(),
-        document.getElementById("feat3").value.trim()
-      ].filter(Boolean);
-      const photoMode = document.getElementById("photoMode").value;
+if(d.badge){
+rrect(c,48,1076,340,76,16);c.fillStyle='rgba(255,255,255,0.92)';c.fill();
+c.fillStyle='#111';c.font='900 26px sans-serif';c.textAlign='center';
+c.fillText(d.badge.toUpperCase(),218,1124);
+}
+if(d.gift){
+rrect(c,440,1076,412,76,16);c.fillStyle='rgba(255,255,255,0.92)';c.fill();
+c.fillStyle='#111';c.font='900 25px sans-serif';c.textAlign='center';
+c.fillText('🎁 '+d.gift.toUpperCase(),646,1124);
+}
+}
 
-      const grad = ctx.createLinearGradient(0, 0, W, H);
-      grad.addColorStop(0, theme.bg1);
-      grad.addColorStop(1, theme.bg2);
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, W, H);
+function drawT2(c,d){
+var rg=c.createRadialGradient(450,420,40,450,550,760);
+rg.addColorStop(0,'#7e22ce');rg.addColorStop(1,'#3b0764');
+c.fillStyle=rg;c.fillRect(0,0,900,1200);
 
-      ctx.save();
-      ctx.fillStyle = theme.accent;
-      ctx.globalAlpha = 0.12;
-      ctx.beginPath();
-      ctx.arc(W * 0.78, H * 0.45, 340, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
+c.fillStyle='rgba(255,255,255,0.85)';c.font='700 22px sans-serif';c.textAlign='center';
+c.fillText('ONLINE SHOP • COLLECTION',450,74);
 
-      if (badgeText) {
-        ctx.font = "800 30px sans-serif";
-        const bw = Math.min(ctx.measureText(badgeText).width + 64, 520);
-        roundRect(ctx, 56, 48, bw, 58, 29);
-        ctx.fillStyle = theme.accent;
-        ctx.fill();
+c.fillStyle='#ffffff';c.font='900 72px sans-serif';
+var tl=wrapLines(c,d.title.toUpperCase(),800,2);
+drawLines(c,tl,450,155,76);
 
-        ctx.fillStyle = "#0f172a";
-        ctx.textAlign = "left";
-        ctx.textBaseline = "middle";
-        ctx.fillText(badgeText, 88, 78);
-      }
+if(d.sub){
+c.fillStyle='#e9d5ff';c.font='400 38px sans-serif';
+c.fillText(d.sub.toUpperCase(),450,165+tl.length*72);
+}
 
-      if (bigStat) {
-        ctx.save();
-        ctx.font = "900 68px sans-serif";
-        ctx.fillStyle = theme.accent;
-        ctx.textAlign = "right";
-        ctx.textBaseline = "top";
-        ctx.fillText(bigStat, W - 56, 46);
-        ctx.restore();
-      }
+c.save();
+c.beginPath();c.ellipse(450,865,310,64,0,0,Math.PI*2);
+c.fillStyle='#6b21a8';c.fill();
+c.fillRect(140,820,620,45);
+c.beginPath();c.ellipse(450,820,310,64,0,0,Math.PI*2);
+var pg=c.createLinearGradient(0,756,0,884);
+pg.addColorStop(0,'#faf5ff');pg.addColorStop(1,'#d8b4fe');
+c.fillStyle=pg;c.fill();
+c.restore();
 
-      let cursorY = badgeText || bigStat ? 145 : 70;
-      if (mainTitle) {
-        ctx.font = "900 64px sans-serif";
-        ctx.fillStyle = theme.text;
-        ctx.textAlign = "left";
-        ctx.textBaseline = "top";
-        const used = wrapText(ctx, mainTitle, 56, cursorY, W - 112, 74, 2);
-        cursorY += used * 74 + 12;
-      }
+drawProduct(c,140,310,620,500,true);
 
-      if (subTitle) {
-        ctx.font = "500 34px sans-serif";
-        ctx.fillStyle = theme.sub;
-        ctx.textAlign = "left";
-        ctx.textBaseline = "top";
-        const usedSub = wrapText(ctx, subTitle, 56, cursorY, W - 112, 42, 2);
-        cursorY += usedSub * 42 + 20;
-      }
+if(d.badge||d.s1){
+var bTxt=(d.badge||d.s1).toUpperCase();
+c.save();
+c.beginPath();c.arc(745,530,86,0,Math.PI*2);
+c.fillStyle='rgba(59,7,100,0.78)';c.fill();
+c.lineWidth=4;c.strokeStyle='#ffffff';c.stroke();
+c.fillStyle='#ffffff';c.font='900 28px sans-serif';c.textAlign='center';
+var bl=wrapLines(c,bTxt,130,2);
+drawLines(c,bl,745,bl.length>1?522:538,32);
+c.restore();
+}
 
-      const photoTop = Math.max(cursorY + 10, 310);
-      const photoBottom = feats.length > 0 ? 930 : 1120;
-      const areaH = photoBottom - photoTop;
-      const areaW = W - 112;
+var feats=[d.f1,d.f2,d.f3].filter(Boolean).join('  •  ');
+if(feats){
+c.fillStyle='#f3e8ff';c.font='600 24px sans-serif';c.textAlign='center';
+c.fillText(feats.slice(0,54),450,990);
+}
 
-      if (photoMode === "plate") {
-        ctx.save();
-        roundRect(ctx, 56, photoTop, areaW, areaH, 36);
-        ctx.fillStyle = "#ffffff";
-        ctx.shadowColor = "rgba(0,0,0,0.25)";
-        ctx.shadowBlur = 30;
-        ctx.fill();
-        ctx.restore();
-      }
+if(d.gift){
+rrect(c,200,1040,500,82,41);
+c.strokeStyle='#ffffff';c.lineWidth=4;c.stroke();
+c.fillStyle='#ffffff';c.font='900 32px sans-serif';c.textAlign='center';
+c.fillText(d.gift.toUpperCase(),450,1092);
+}
+}
 
-      if (uploadedImg) {
-        const pad = photoMode === "raw" ? 0 : 28;
-        const boxW = areaW - pad * 2;
-        const boxH = areaH - pad * 2;
-        const ratio = Math.min(boxW / uploadedImg.width, boxH / uploadedImg.height);
-        const drawW = uploadedImg.width * ratio;
-        const drawH = uploadedImg.height * ratio;
-        const drawX = 56 + pad + (boxW - drawW) / 2;
-        const drawY = photoTop + pad + (boxH - drawH) / 2;
+function drawT3(c,d){
+c.fillStyle='#f1f5f9';c.fillRect(0,0,900,1200);
+c.fillStyle='#0f172a';c.font='900 68px sans-serif';c.textAlign='left';
+var tl=wrapLines(c,d.title,560,2);
+drawLines(c,tl,48,105,72);
 
-        ctx.save();
-        if (photoMode === "shadow") {
-          ctx.shadowColor = "rgba(0, 0, 0, 0.45)";
-          ctx.shadowBlur = 38;
-          ctx.shadowOffsetY = 20;
-        }
-        if (photoMode === "raw") {
-          roundRect(ctx, 56, photoTop, areaW, areaH, 30);
-          ctx.clip();
-        }
-        ctx.drawImage(uploadedImg, drawX, drawY, drawW, drawH);
-        ctx.restore();
-      } else {
-        ctx.save();
-        roundRect(ctx, 56, photoTop, areaW, areaH, 32);
-        ctx.strokeStyle = "rgba(255,255,255,0.28)";
-        ctx.lineWidth = 4;
-        ctx.setLineDash([12, 12]);
-        ctx.stroke();
+if(d.sub){
+var pillY=95+tl.length*72;
+rrect(c,48,pillY,440,62,31);c.fillStyle='#0044ff';c.fill();
+c.fillStyle='#ffffff';c.font='800 32px sans-serif';c.textAlign='center';
+c.fillText(d.sub,268,pillY+42);
+}
 
-        ctx.font = "600 32px sans-serif";
-        ctx.fillStyle = theme.sub;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText("Здесь появится фото вашего товара", W / 2, photoTop + areaH / 2);
-        ctx.restore();
-      }
+if(d.f1){
+c.fillStyle='#0f172a';c.font='800 28px sans-serif';c.textAlign='right';
+var fl=wrapLines(c,d.f1,260,3);
+drawLines(c,fl,852,92,34);
+}
 
-      if (feats.length > 0) {
-        let fy = 955;
-        feats.forEach((ft) => {
-          roundRect(ctx, 56, fy, W - 112, 64, 18);
-          ctx.fillStyle = theme.pillBg;
-          ctx.fill();
+rrect(c,44,335,812,815,54);
+var bg=c.createLinearGradient(44,335,856,1150);
+bg.addColorStop(0,'#0055ff');bg.addColorStop(1,'#0033cc');
+c.fillStyle=bg;c.fill();
 
-          ctx.fillStyle = theme.accent;
-          ctx.beginPath();
-          ctx.arc(92, fy + 32, 10, 0, Math.PI * 2);
-          ctx.fill();
+drawProduct(c,95,410,710,640,true);
 
-          ctx.font = "700 30px sans-serif";
-          ctx.fillStyle = theme.pillText;
-          ctx.textAlign = "left";
-          ctx.textBaseline = "middle";
-          ctx.fillText(ft, 118, fy + 33);
-          fy += 76;
-        });
-      }
-    }
+if(d.s1){
+c.fillStyle='#ffffff';c.font='900 84px sans-serif';c.textAlign='right';
+c.fillText(d.s1,815,445);
+if(d.s1s){c.font='700 26px sans-serif';c.fillText(d.s1s,815,482)}
+}
+if(d.s2){
+c.fillStyle='#ffffff';c.font='900 82px sans-serif';c.textAlign='left';
+c.fillText(d.s2,84,1065);
+if(d.s2s){c.font='700 26px sans-serif';c.fillText(d.s2s,88,1104)}
+}
+}
 
-    function renderAll() {
-      THEMES.forEach((_, idx) => renderCard(idx));
-    }
+function drawT4(c,d){
+c.fillStyle='#1c1917';c.fillRect(0,0,900,1200);
+c.fillStyle='#f97316';c.fillRect(816,0,84,1200);
 
-    function getSelectedCanvases() {
-      return Array.from(selectedSet).sort().map(idx => ({
-        idx,
-        canvas: document.getElementById("canvas_" + idx)
-      }));
-    }
+c.save();c.translate(858,600);c.rotate(-Math.PI/2);
+c.fillStyle='rgba(255,255,255,0.45)';c.font='900 34px sans-serif';c.textAlign='center';
+c.fillText((d.badge||'PREMIUM QUALITY').toUpperCase()+'   •   '+(d.badge||'PREMIUM QUALITY').toUpperCase(),0,12);
+c.restore();
 
-    async function downloadSelected() {
-      const items = getSelectedCanvases();
-      if (items.length === 0) {
-        showToast("Выберите хотя бы одну карточку");
-        return;
-      }
+c.fillStyle='#ffffff';c.font='900 54px sans-serif';c.textAlign='left';
+var tl=wrapLines(c,d.title.toUpperCase(),500,2);
+drawLines(c,tl,48,104,60);
 
-      const cap = window.Capacitor;
-      if (cap && cap.Plugins && cap.Plugins.Filesystem) {
-        try {
-          const { Filesystem } = cap.Plugins;
-          for (const item of items) {
-            const dataUrl = item.canvas.toDataURL("image/png");
-            const base64 = dataUrl.split(",")[1];
-            const fileName = `Vualya_card_${item.idx + 1}_${Date.now()}.png`;
-            await Filesystem.writeFile({
-              path: `Vualya/${fileName}`,
-              data: base64,
-              directory: "DOCUMENTS",
-              recursive: true
-            });
-          }
-          showToast(`Сохранено в Документы/Vualya (${items.length} шт.)`);
-          return;
-        } catch (err) {
-          console.error(err);
-        }
-      }
+if(d.badge){
+rrect(c,565,58,220,52,26);c.strokeStyle='#f97316';c.lineWidth=3;c.stroke();
+c.beginPath();c.arc(592,84,10,0,Math.PI*2);c.fillStyle='#f97316';c.fill();
+c.fillStyle='#ffffff';c.font='700 23px sans-serif';c.textAlign='left';
+c.fillText(d.badge,612,92);
+}
 
-      items.forEach((item, i) => {
-        setTimeout(() => {
-          const link = document.createElement("a");
-          link.download = `vualya_card_${item.idx + 1}.png`;
-          link.href = item.canvas.toDataURL("image/png");
-          document.body.appendChild(link);
-          link.click();
-          document.body.removeChild(link);
-        }, i * 250);
-      });
-      showToast(`Скачивание запущено (${items.length} шт.)`);
-    }
+if(d.f1){
+c.fillStyle='#a8a29e';c.font='500 24px sans-serif';c.textAlign='left';
+var sl=wrapLines(c,d.f1,540,2);
+drawLines(c,sl,48,238,30);
+}
 
-    async function shareSelected() {
-      const items = getSelectedCanvases();
-      if (items.length === 0) {
-        showToast("Выберите хотя бы одну карточку");
-        return;
-      }
+var specs=[
+{v:d.s1,l:d.s1s},
+{v:d.s2,l:d.s2s},
+{v:d.f2,l:d.f3}
+];
+var sy=390;
+for(var i=0;i<specs.length;i++){
+if(!specs[i].v)continue;
+c.fillStyle='#ffffff';c.font='900 48px sans-serif';c.textAlign='left';
+var vl=wrapLines(c,specs[i].v,330,2);
+drawLines(c,vl,48,sy,50);
+if(specs[i].l){
+c.fillStyle='#a8a29e';c.font='500 24px sans-serif';
+c.fillText(specs[i].l,48,sy+vl.length*48-10);
+}
+sy+=185;
+}
 
-      const cap = window.Capacitor;
-      if (cap && cap.Plugins && cap.Plugins.Filesystem && cap.Plugins.Share) {
-        try {
-          const { Filesystem, Share } = cap.Plugins;
-          const uris = [];
-          for (const item of items) {
-            const dataUrl = item.canvas.toDataURL("image/png");
-            const base64 = dataUrl.split(",")[1];
-            const fileName = `share_card_${item.idx + 1}_${Date.now()}.png`;
-            const res = await Filesystem.writeFile({
-              path: fileName,
-              data: base64,
-              directory: "CACHE"
-            });
-            uris.push(res.uri);
-          }
-          await Share.share({
-            title: "Карточки товара Вуаля 2.0",
-            files: uris
-          });
-          return;
-        } catch (err) {
-          console.error(err);
-        }
-      }
+drawProduct(c,340,330,465,760,true);
 
-      if (navigator.share) {
-        try {
-          const files = await Promise.all(items.map(async (item) => {
-            const blob = await new Promise(res => item.canvas.toBlob(res, "image/png"));
-            return new File([blob], `vualya_${item.idx + 1}.png`, { type: "image/png" });
-          }));
-          if (navigator.canShare && navigator.canShare({ files })) {
-            await navigator.share({ files, title: "Инфографика Вуаля 2.0" });
-            return;
-          }
-        } catch (e) {
-          console.error(e);
-        }
-      }
+if(d.gift){
+c.fillStyle='#f97316';c.font='800 26px sans-serif';c.textAlign='left';
+c.fillText(d.gift.toUpperCase(),48,1135);
+}
+}
 
-      showToast("Нажмите «Скачать», чтобы сохранить в галерею");
-    }
+function drawT5(c,d){
+c.fillStyle='#f8fafc';c.fillRect(0,0,900,1200);
+c.fillStyle='#0f172a';c.font='900 28px sans-serif';c.textAlign='left';
+c.fillText('⚡ ВУАЛЯ МАРКЕТ',48,74);
 
-    window.addEventListener("DOMContentLoaded", initCards);
-  </script>
+if(d.badge){
+c.fillStyle='#ea580c';c.font='800 22px sans-serif';c.textAlign='right';
+c.fillText('✔ '+d.badge.toUpperCase(),852,74);
+}
+
+c.fillStyle='#0f172a';c.font='900 56px sans-serif';c.textAlign='left';
+var tl=wrapLines(c,d.title.toUpperCase(),560,2);
+drawLines(c,tl,48,154,60);
+
+if(d.sub){
+c.fillStyle='#f97316';c.font='900 48px sans-serif';
+c.fillText(d.sub.toUpperCase(),48,154+tl.length*60);
+}
+
+if(d.s1){
+c.fillStyle='#f97316';c.font='900 84px sans-serif';c.textAlign='right';
+c.fillText(d.s1,852,185);
+if(d.s1s){c.fillStyle='#475569';c.font='800 22px sans-serif';c.fillText(d.s1s.toUpperCase(),852,220)}
+}
+
+var items=[
+{ico:'⚡',t:d.f1},
+{ico:'★',t:d.f2},
+{ico:'🛡',t:d.f3}
+].filter(function(x){return x.t});
+
+for(var i=0;i<items.length;i++){
+var iy=380+i*155;
+rrect(c,48,iy,82,82,18);
+c.fillStyle='#ffffff';c.fill();
+c.strokeStyle='#fed7aa';c.lineWidth=3;c.stroke();
+c.fillStyle='#f97316';c.font='900 36px sans-serif';c.textAlign='center';
+c.fillText(items[i].ico,89,iy+54);
+
+c.fillStyle='#0f172a';c.font='800 26px sans-serif';c.textAlign='left';
+var il=wrapLines(c,items[i].t.toUpperCase(),295,3);
+drawLines(c,il,148,iy+36,30);
+}
+
+if(d.s2||d.gift){
+rrect(c,48,895,390,130,22);c.fillStyle='#f97316';c.fill();
+c.fillStyle='#ffffff';c.font='900 46px sans-serif';c.textAlign='center';
+c.fillText((d.s2||d.gift).toUpperCase(),243,962);
+if(d.s2s||d.gift){
+c.font='700 21px sans-serif';
+c.fillText((d.s2?d.s2s:d.gift).toUpperCase(),243,1002);
+}
+}
+
+drawProduct(c,445,350,425,790,true);
+}
+
+function renderAll(){
+var d=getData();
+for(var i=0;i<canvases.length;i++){
+var ctx=canvases[i].getContext('2d');
+ctx.clearRect(0,0,900,1200);
+if(i===0)drawT1(ctx,d);
+else if(i===1)drawT2(ctx,d);
+else if(i===2)drawT3(ctx,d);
+else if(i===3)drawT4(ctx,d);
+else if(i===4)drawT5(ctx,d);
+}
+}
+
+function updateCount(){
+var n=selected.filter(Boolean).length;
+document.getElementById('btnSave').textContent='💾 Скачать ('+n+')';
+}
+
+function buildUI(){
+var list=document.getElementById('cardsList');
+list.innerHTML='';canvases=new Array();
+for(var i=0;i<templates.length;i++){
+(function(idx){
+var box=document.createElement('div');
+box.className='tpl-card selected';
+var head=document.createElement('div');
+head.className='tpl-head';
+var nm=document.createElement('span');
+nm.className='tpl-name';
+nm.textContent=templates[idx].name;
+var ck=document.createElement('div');
+ck.className='chk';
+ck.textContent='✓';
+head.appendChild(nm);
+head.appendChild(ck);
+head.addEventListener('click',function(){
+selected[idx]=!selected[idx];
+box.classList.toggle('selected',selected[idx]);
+updateCount();
+});
+var wrap=document.createElement('div');wrap.className='canvas-wrap';
+var cv=document.createElement('canvas');cv.width=900;cv.height=1200;
+canvases.push(cv);wrap.appendChild(cv);
+box.appendChild(head);box.appendChild(wrap);list.appendChild(box);
+})(i);
+}
+}
+
+document.getElementById('photoInput').addEventListener('change',function(e){
+var files=e.target.files;
+if(!files)return;
+if(!files.length)return;
+var f=files.item(0);
+var r=new FileReader();
+r.onload=function(ev){
+var im=new Image();
+im.onload=function(){
+rawImg=im;
+processImage();renderAll();toast('Фото загружено!');
+};
+im.src=ev.target.result;
+};
+r.readAsDataURL(f);
+});
+
+document.querySelectorAll('.mode-btn').forEach(function(btn){
+btn.addEventListener('click',function(){
+document.querySelectorAll('.mode-btn').forEach(function(b){b.classList.remove('active')});
+btn.classList.add('active');
+photoMode=btn.getAttribute('data-mode');
+processImage();renderAll();
+});
+});
+
+document.querySelectorAll('input[type=text]').forEach(function(inp){
+inp.addEventListener('input',renderAll);
+});
+
+document.querySelectorAll('.clear-btn').forEach(function(btn){
+btn.addEventListener('click',function(){
+var target=document.getElementById(btn.getAttribute('data-clr'));
+if(target){target.value='';renderAll();}
+});
+});
+
+document.getElementById('btnAll').addEventListener('click',function(){
+var targetState=selected.some(function(v){return !v});
+var boxes=document.querySelectorAll('.tpl-card');
+for(var i=0;i<selected.length;i++){
+selected[i]=targetState;
+boxes[i].classList.toggle('selected',targetState);
+}
+updateCount();
+});
+
+function getCap(){
+if(window.Capacitor){
+if(window.Capacitor.Plugins)return window.Capacitor.Plugins;
+}
+return null;
+}
+
+async function saveOrShare(forceShare){
+var idxs=new Array();
+for(var i=0;i<selected.length;i++)if(selected[i])idxs.push(i);
+if(!idxs.length){toast('Выберите хотя бы 1 карточку');return}
+
+toast('⏳ Подготовка карточек...');
+var cap=getCap();
+
+if(cap){
+if(cap.Filesystem){
+var savedDocs=0;
+var cacheUris=new Array();
+
+for(var k=0;k<idxs.length;k++){
+var ix=idxs[k];
+var name='Vualya_'+(ix+1)+'_'+Date.now()+'.jpg';
+var url=canvases[ix].toDataURL('image/jpeg',0.95);
+var b64=url.slice(url.indexOf(',')+1);
+
+if(!forceShare){
+try{
+await cap.Filesystem.writeFile({path:'Vualya/'+name,data:b64,directory:'DOCUMENTS',recursive:true});
+savedDocs++;
+continue;
+}catch(e){}
+}
+
+try{
+var res=await cap.Filesystem.writeFile({path:name,data:b64,directory:'CACHE'});
+cacheUris.push(res.uri);
+}catch(err){
+toast('Ошибка памяти: '+(err.message||'нет доступа'));
+return;
+}
+}
+
+if(savedDocs>0){
+if(!forceShare){
+toast('✅ Сохранено в Документы/Vualya ('+savedDocs+' шт.)');
+return;
+}
+}
+
+if(cacheUris.length>0){
+if(cap.Share){
+try{
+await cap.Share.share({title:'Сохранить карточки Вуаля',files:cacheUris});
+}catch(e){}
+return;
+}
+}
+}
+}
+
+for(var j=0;j<idxs.length;j++){
+var idx=idxs[j];
+var fName='Vualya_'+(idx+1)+'_'+Date.now()+'.jpg';
+var dUrl=canvases[idx].toDataURL('image/jpeg',0.95);
+var a=document.createElement('a');
+a.href=dUrl;a.download=fName;
+document.body.appendChild(a);a.click();document.body.removeChild(a);
+}
+toast('✅ Готово ('+idxs.length+' шт.)');
+}
+
+document.getElementById('btnSave').addEventListener('click',function(){saveOrShare(false)});
+document.getElementById('btnShare').addEventListener('click',function(){saveOrShare(true)});
+
+buildUI();
+renderAll();
+})();
+</script>
 </body>
 </html>
-
